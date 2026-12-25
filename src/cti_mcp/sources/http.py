@@ -8,8 +8,6 @@ import time
 
 import httpx
 
-from cti_mcp.config import get_settings
-
 
 _CACHE: dict[str, tuple[float, object]] = {}
 _CACHE_LOCK = asyncio.Lock()
@@ -28,6 +26,8 @@ class UpstreamSourceError(RuntimeError):
 
 
 def client() -> httpx.AsyncClient:
+    from cti_mcp.config import get_settings
+
     settings = get_settings()
     return httpx.AsyncClient(
         timeout=httpx.Timeout(settings.upstream_timeout_seconds),
