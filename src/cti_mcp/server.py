@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 import argparse
-import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import uvicorn
 from fastmcp import FastMCP
@@ -137,7 +136,7 @@ async def healthz(_: Request) -> JSONResponse:
         {
             "status": "ok",
             "service": "cti-intelligence-mcp",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "ransomware_live_configured": bool(settings.ransomware_live_api_key),
             "http_auth_configured": bool(settings.api_keys),
         }
