@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from cti_mcp.sources.http import get_json
 
@@ -23,7 +23,7 @@ async def search_kev(query: str = "", limit: int = 50):
     return {
         "source": "CISA Known Exploited Vulnerabilities Catalog",
         "source_url": KEV_URL,
-        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at": datetime.now(UTC).isoformat(),
         "catalog_version": "upstream",
         "count": len(rows),
         "data": rows[: max(1, min(limit, 200))],
