@@ -8,7 +8,7 @@ KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulner
 
 
 async def load_kev():
-    payload = await get_json(KEV_URL)
+    payload = await get_json(KEV_URL, cache_ttl_seconds=900)
     return payload.get("vulnerabilities", [])
 
 

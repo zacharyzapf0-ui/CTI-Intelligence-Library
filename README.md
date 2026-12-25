@@ -43,7 +43,9 @@ cp .env.example .env
 cti-mcp --transport http
 ```
 
-Use `cti-mcp --transport stdio` for local MCP clients. HTTP exposes `/mcp` and a public liveness endpoint at `/healthz`. Every MCP HTTP request requires `Authorization: Bearer <key>`; configure comma-separated keys in `CTI_MCP_API_KEYS` and use TLS at the hosting edge. OAuth 2.0 is not implemented in this initial version; bearer API-key authentication is supported.
+Use `cti-mcp --transport stdio` for local MCP clients. HTTP exposes `/mcp` and a public liveness endpoint at `/healthz`. Every MCP HTTP request requires `Authorization: Bearer <key>`; configure comma-separated keys in `CTI_MCP_API_KEYS` and use TLS at the hosting edge. The HTTP bearer-key gate enforces an in-process per-key request limit (default 120/minute); configure `CTI_MCP_REQUESTS_PER_MINUTE` to change it. This limit is per process and is not a distributed quota. OAuth 2.0 is not implemented in this version.
+
+Successful upstream JSON responses are cached in process. Default cache TTL is 60 seconds; CISA KEV uses 15 minutes and MITRE ATT&CK uses 1 hour. Set `UPSTREAM_CACHE_TTL_SECONDS=0` to disable the default cache. Upstream HTTP, timeout, and invalid-response failures are normalized without echoing response bodies or request headers.
 
 ## Deployment status
 

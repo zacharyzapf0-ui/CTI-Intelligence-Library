@@ -8,15 +8,11 @@ ATTACK_URL = (
     "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/"
     "enterprise-attack/enterprise-attack.json"
 )
-_CACHE: dict | None = None
 
 
 async def _objects():
-    global _CACHE
-    if _CACHE is None:
-        payload = await get_json(ATTACK_URL)
-        _CACHE = payload.get("objects", [])
-    return _CACHE
+    payload = await get_json(ATTACK_URL, cache_ttl_seconds=3600)
+    return payload.get("objects", [])
 
 
 def _record(obj):
