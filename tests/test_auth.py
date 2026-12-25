@@ -11,7 +11,7 @@ async def ok(request):
     return JSONResponse({"status": "ok"})
 
 
-def make_client(app):
+def make_client():
     protected = Starlette(
         routes=[
             Route("/data", ok, methods=["GET"]),
@@ -32,7 +32,7 @@ def make_client(app):
 
 @pytest.mark.asyncio
 async def test_bearer_key_is_required():
-    async with make_client(None) as client:
+    async with make_client() as client:
         response = await client.get("/data")
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"

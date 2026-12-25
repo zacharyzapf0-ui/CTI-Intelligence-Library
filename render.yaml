@@ -12,3 +12,7 @@ services:
         sync: false
       - key: UPSTREAM_TIMEOUT_SECONDS
         value: "20"
+      - key: UPSTREAM_CACHE_TTL_SECONDS
+        value: "60"
+      - key: CTI_MCP_REQUESTS_PER_MINUTE
+        value: "120"

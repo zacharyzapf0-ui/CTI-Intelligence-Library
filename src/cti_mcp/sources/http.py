@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+import hashlib
 import time
 from urllib.parse import urlparse
 
@@ -49,8 +50,11 @@ async def get_json(
         if cache_ttl_seconds is None
         else max(0.0, cache_ttl_seconds)
     )
+    header_fingerprint = hashlib.sha256(
+        json.dumps(headers or {}, sort_keys=True).encode("utf-8")
+    ).hexdigest()
     cache_key = json.dumps(
-        {"url": url, "params": params or {}},
+        {"url": url, "params": params or {}, "headers": header_fingerprint},
         sort_keys=True,
         separators=(",", ":"),
         default=str,

@@ -37,12 +37,26 @@ async def test_get_json_caches_successful_responses(monkeypatch):
     fake = FakeClient({"items": [1]})
     monkeypatch.setattr(source_http, "client", lambda: fake)
 
-    first = await source_http.get_json("https://example.test/feed", cache_ttl_seconds=60)
+    first = await source_http.get_json(
+        "https://example.test/feed",
+        headers={"X-API-KEY": "account-one"},
+        cache_ttl_seconds=60,
+    )
     first["items"].append(2)
-    second = await source_http.get_json("https://example.test/feed", cache_ttl_seconds=60)
+    second = await source_http.get_json(
+        "https://example.test/feed",
+        headers={"X-API-KEY": "account-one"},
+        cache_ttl_seconds=60,
+    )
+    third = await source_http.get_json(
+        "https://example.test/feed",
+        headers={"X-API-KEY": "account-two"},
+        cache_ttl_seconds=60,
+    )
 
-    assert fake.calls == 1
+    assert fake.calls == 2
     assert second == {"items": [1]}
+    assert third == {"items": [1]}
 
 
 @pytest.mark.asyncio
