@@ -5,7 +5,6 @@ import copy
 import hashlib
 import json
 import time
-from urllib.parse import urlparse
 
 import httpx
 
@@ -68,7 +67,7 @@ async def get_json(
             if cached:
                 _CACHE.pop(cache_key, None)
 
-    source = urlparse(url).hostname or "upstream source"
+    source = url.partition("://")[2].partition("/")[0] or "upstream source"
     try:
         async with client() as session:
             response = await session.get(url, headers=headers, params=params)
