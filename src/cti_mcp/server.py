@@ -151,7 +151,13 @@ def create_http_app():
             Route("/healthz", healthz, methods=["GET"]),
             Mount("/", app=mcp_app),
         ],
-        middleware=[Middleware(BearerKeyMiddleware, valid_keys=settings.api_keys)],
+        middleware=[
+            Middleware(
+                BearerKeyMiddleware,
+                valid_keys=settings.api_keys,
+                max_requests_per_minute=settings.requests_per_minute,
+            )
+        ],
         lifespan=mcp_app.lifespan,
     )
 
