@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from cti_mcp.sources.http import get_json
 
@@ -68,7 +68,7 @@ async def search_techniques(query: str, limit: int = 25):
     return {
         "source": "MITRE ATT&CK Enterprise STIX 2.1",
         "source_url": ATTACK_URL,
-        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at": datetime.now(UTC).isoformat(),
         "count": len(matches),
         "data": matches[: max(1, min(limit, 100))],
     }
