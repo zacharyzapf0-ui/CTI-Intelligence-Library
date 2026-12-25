@@ -1,0 +1,1 @@
+"""Upstream intelligence source adapters."""
