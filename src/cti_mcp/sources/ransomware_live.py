@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import quote
 
 from cti_mcp.config import get_settings
@@ -23,7 +23,7 @@ def _wrap(data, endpoint: str):
     return {
         "source": "Ransomware.live API-PRO",
         "source_url": f"{BASE}{endpoint}",
-        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at": datetime.now(UTC).isoformat(),
         "attribution_notice": (
             "Victim and group attribution is reported by the upstream source and is not "
             "independently verified by this MCP server."
