@@ -39,6 +39,6 @@ async def get_kev_by_cve(cve_id: str):
     return {
         "source": "CISA Known Exploited Vulnerabilities Catalog",
         "source_url": KEV_URL,
-        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at": datetime.now(UTC).isoformat(),
         "data": match,
     }
