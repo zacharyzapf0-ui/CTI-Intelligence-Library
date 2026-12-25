@@ -92,7 +92,7 @@ async def get_technique(technique_id: str):
     return {
         "source": "MITRE ATT&CK Enterprise STIX 2.1",
         "source_url": ATTACK_URL,
-        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at": datetime.now(UTC).isoformat(),
         "data": _record(match) if match else None,
     }
 
@@ -116,7 +116,7 @@ async def search_groups(query: str, limit: int = 25):
     return {
         "source": "MITRE ATT&CK Enterprise STIX 2.1",
         "source_url": ATTACK_URL,
-        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at": datetime.now(UTC).isoformat(),
         "count": len(matches),
         "data": matches[: max(1, min(limit, 100))],
     }
