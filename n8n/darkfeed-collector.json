@@ -1,0 +1,10 @@
+{
+  "name": "Darkfeed CTI - Collector (INACTIVE TEMPLATE)",
+  "nodes": [
+    {"parameters":{"rule":{"interval":[{"field":"minutes","minutesInterval":30}]}}, "id":"darkfeed-schedule","name":"Every 30 minutes","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[240,240]},
+    {"parameters":{"httpMethod":"POST","path":"darkfeed-collect-manual","responseMode":"lastNode","options":{}}, "id":"darkfeed-manual","name":"Manual collection webhook","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[240,440]},
+    {"parameters":{"method":"POST","url":"={{$env.CTI_MCP_BASE_URL}}/api/feeds/collect","sendHeaders":true,"headerParameters":{"parameters":[{"name":"Authorization","value":"={{'Bearer ' + $env.CTI_MCP_API_KEY}}"}]},"options":{"timeout":120000}}, "id":"darkfeed-collect","name":"Collect enabled feeds","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[520,320]}
+  ],
+  "connections":{"Every 30 minutes":{"main":[[{"node":"Collect enabled feeds","type":"main","index":0}]]},"Manual collection webhook":{"main":[[{"node":"Collect enabled feeds","type":"main","index":0}]]}},
+  "active":false,"settings":{"executionOrder":"v1"},"versionId":"b1e39f3d-42d1-4a64-9f1d-1ad1ed001001","meta":{"templateCredsSetupCompleted":false},"tags":[]
+}

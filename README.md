@@ -1,66 +1,45 @@
 # CTI Intelligence MCP
 
-A defensive, source-attributed threat-intelligence MCP server with a DarkFeed-compatible seven-tool interface and additional ransomware, CISA KEV, and MITRE ATT&CK tools.
+A defensive, source-attributed threat-intelligence MCP server with a DarkFeed-compatible seven-tool interface and optional zero-cost community feed adapters.
 
 > Independent implementation. It does not access, proxy, or reproduce DarkFeed's proprietary data, code, credentials, or paid endpoint. Coverage depends on independently configured sources.
 
-## Compatibility tools
+## CTI feed layer
 
-| Tool | Behavior |
-|---|---|
-| `get_latest_victims` | Latest ransomware victim listings |
-| `get_victim_by_id` | Enriched details for a source victim ID |
-| `search_by_country` | Victims filtered by ISO-3166 alpha-2 country |
-| `search_by_sector` | Victims filtered by sector |
-| `search_by_group` | Victims filtered by ransomware group |
-| `search_text` | Search victim names and website domains |
-| `get_top_groups` | Ranked group activity from source statistics |
+Indicators are normalized with source, type, value, first-seen time, confidence, reference, retrieval time and TLP marking. Duplicate records are removed by deterministic ID. Keyed sources are opt-in and skipped when credentials are absent.
 
-## Extended tools
+| Feed | Access | Configuration |
+|---|---|---|
+| CISA KEV | Public JSON | Existing search_kev tool |
+| MITRE ATT&CK | Public STIX 2.1 | Existing ATT&CK tools |
+| Spamhaus DROP | Public list; check terms | No key |
+| ThreatFox | Community API; key required | THREATFOX_AUTH_KEY |
+| URLhaus | Community API; key required | URLHAUS_AUTH_KEY |
+| MalwareBazaar | Community API; key required | MALWAREBAZAAR_AUTH_KEY |
+| AlienVault OTX | Community API; key required | OTX_API_KEY |
 
-- `get_group_profile`, `get_ransomware_statistics`, `get_group_iocs`
-- `search_kev`, `get_kev_by_cve` — CISA Known Exploited Vulnerabilities
-- `search_attack_techniques`, `get_attack_technique`, `search_attack_groups` — MITRE ATT&CK Enterprise STIX
+PhishTank and Shadowserver are not in the executable collector because access and feed terms require separate registration or eligibility checks. MISP feeds are provider-specific and require a source/redistribution review. Paid Ransomware.live API-PRO is excluded from the zero-cost profile.
 
-## Sources
+## New MCP tools and HTTP endpoints
 
-- Ransomware.live API-PRO: https://api-pro.ransomware.live (API key required).
-- CISA KEV JSON: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
-- MITRE ATT&CK STIX 2.1: official MITRE ATT&CK GitHub dataset.
+MCP tools: get_feed_status, collect_open_feeds, export_obsidian_report, send_telegram_alert. Delivery tools are explicit actions, not automatic background sends.
 
-Only public/authorized metadata is queried. This service does not crawl Tor, access criminal forums, download stolen files, retrieve negotiation chats, or expose ransom-note contents. Never use this data for victim contact, extortion, or retaliation.
+Bearer-authenticated HTTP endpoints: GET /api/feeds/status; POST /api/feeds/collect; POST /api/exports/obsidian with JSON records; POST /api/alerts/telegram with a message. Only /healthz is public.
+
+## n8n and Obsidian
+
+Import the inactive templates in n8n/. They contain no credentials and do not activate automatically. The collector template polls every 30 minutes when activated. The alert router filters high-priority payloads and calls the authenticated Telegram endpoint. Existing n8n workflows are not modified. Obsidian export writes to OBSIDIAN_VAULT_PATH on the machine running the MCP service; a cloud service cannot write to a phone vault unless a filesystem mount or sync bridge exists.
 
 ## Local run
 
-Python 3.11+.
+Python 3.11+; install the project with its dev extras, copy .env.example to .env, configure CTI_MCP_API_KEYS, then run cti-mcp --transport http. Use cti-mcp --transport stdio for local MCP clients.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env
-# Set RANSOMWARE_LIVE_API_KEY and CTI_MCP_API_KEYS in .env.
-cti-mcp --transport http
-```
+HTTP exposes /mcp and /healthz. Set CTI_MCP_API_KEYS to a long random value and use TLS at the hosting edge. Request limiting is per process, not a distributed quota. OAuth 2.0 is not implemented.
 
-Use `cti-mcp --transport stdio` for local MCP clients. HTTP exposes `/mcp` and a public liveness endpoint at `/healthz`. Every MCP HTTP request requires `Authorization: Bearer <key>`; configure comma-separated keys in `CTI_MCP_API_KEYS` and use TLS at the hosting edge. The HTTP bearer-key gate enforces an in-process per-key request limit (default 120/minute); configure `CTI_MCP_REQUESTS_PER_MINUTE` to change it. This limit is per process and is not a distributed quota. OAuth 2.0 is not implemented in this version.
+## Safety, licensing and deployment
 
-Successful upstream JSON responses are cached in process. Default cache TTL is 60 seconds; CISA KEV uses 15 minutes and MITRE ATT&CK uses 1 hour. Set `UPSTREAM_CACHE_TTL_SECONDS=0` to disable the default cache. Upstream HTTP, timeout, and invalid-response failures are normalized without echoing response bodies or request headers.
-
-## Deployment status
-
-`render.yaml` is a preparation blueprint only. No service has been deployed, no database schema has been created, and no external integrations or paid accounts have been activated.
-
-Every returned record includes source attribution and retrieval time. Ransomware victim listings and group attribution are upstream claims, not independently verified facts. CISA KEV is a prioritization catalog, not a complete vulnerability database. ATT&CK mappings do not prove compromise.
-
-Review each source's terms, limits, and licensing before operational use. Do not redistribute source data or embed it in third-party products without permission from the relevant provider.
+Source-reported threat listings are not independently verified facts. Never block, attribute, or contact a target solely from a community feed. Review provider terms and rate limits before operational use; do not redistribute source data without permission. render.yaml is a preparation blueprint only. No deployment, database schema change, paid service activation or external notification is included.
 
 ## Development
 
-```bash
-pip install -e ".[dev]"
-ruff check src tests
-pytest
-```
-
-See [SECURITY.md](SECURITY.md).
+Run ruff check src tests and pytest after installing the dev extras.

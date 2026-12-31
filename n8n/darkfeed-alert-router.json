@@ -1,0 +1,10 @@
+{
+  "name": "Darkfeed CTI - Alert Router (INACTIVE TEMPLATE)",
+  "nodes": [
+    {"parameters":{"httpMethod":"POST","path":"darkfeed-alert","responseMode":"lastNode","options":{}}, "id":"darkfeed-alert-webhook","name":"Receive alert payload","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[240,300]},
+    {"parameters":{"conditions":{"options":{"caseSensitive":false,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"priority-check","leftValue":"={{$json.body.priority || $json.priority || 'low'}}","rightValue":"high","operator":{"type":"string","operation":"equals"}}],"combinator":"or"},"options":{}}, "id":"darkfeed-high-priority","name":"High priority only","type":"n8n-nodes-base.if","typeVersion":2.2,"position":[500,300]},
+    {"parameters":{"method":"POST","url":"={{$env.CTI_MCP_BASE_URL}}/api/alerts/telegram","sendHeaders":true,"headerParameters":{"parameters":[{"name":"Authorization","value":"={{'Bearer ' + $env.CTI_MCP_API_KEY}}"}]},"sendBody":true,"specifyBody":"json","jsonBody":"={{JSON.stringify({message: 'Darkfeed CTI alert: ' + JSON.stringify($json.body || $json).slice(0, 3500)})}}","options":{}}, "id":"darkfeed-telegram","name":"Send Telegram via CTI MCP","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[760,220]}
+  ],
+  "connections":{"Receive alert payload":{"main":[[{"node":"High priority only","type":"main","index":0}]]},"High priority only":{"main":[[{"node":"Send Telegram via CTI MCP","type":"main","index":0}],[]]}},
+  "active":false,"settings":{"executionOrder":"v1"},"versionId":"b1e39f3d-42d1-4a64-9f1d-1ad1ed001002","meta":{"templateCredsSetupCompleted":false},"tags":[]
+}
