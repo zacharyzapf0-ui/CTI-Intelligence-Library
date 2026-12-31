@@ -1,3 +1,4 @@
+import copy
 import httpx
 import pytest
 
@@ -12,7 +13,7 @@ class FakeResponse:
         return None
 
     def json(self):
-        return self.payload
+        return copy.deepcopy(self.payload)
 
 
 class FakeClient:
