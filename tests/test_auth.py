@@ -6,6 +6,7 @@ from starlette.routing import Route
 
 from cti_mcp.auth import BearerKeyMiddleware
 
+
 async def ok(request):
     return JSONResponse({"status": "ok"})
 
