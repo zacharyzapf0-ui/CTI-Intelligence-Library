@@ -1,7 +1,10 @@
 from __future__ import annotations
+
 import os
 from datetime import UTC, datetime
+
 import httpx
+
 from cti_mcp.feeds.models import indicator
 from cti_mcp.sources.http import UpstreamSourceError
 
@@ -105,7 +108,7 @@ async def collect_enabled():
             rows = await collect()
             records.extend(rows)
             outcomes.append({"feed": key, "status": "ok", "records": len(rows)})
-        except Exception as exc:
+        except (UpstreamSourceError, ValueError, TypeError, KeyError) as exc:
             outcomes.append({"feed": key, "status": "error", "error": type(exc).__name__})
     unique = {row["id"]: row for row in records}
     return {"retrieved_at": datetime.now(UTC).isoformat(), "feed_results": outcomes, "count": len(unique), "data": list(unique.values())}

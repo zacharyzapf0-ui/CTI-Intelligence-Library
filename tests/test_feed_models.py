@@ -1,5 +1,6 @@
 from cti_mcp.feeds.models import indicator
 
+
 def test_indicator_is_stable_and_normalized():
     first = indicator("example.com", "domain", "unit-test", confidence=120)
     second = indicator("example.com", "domain", "unit-test", confidence=90)
@@ -7,6 +8,7 @@ def test_indicator_is_stable_and_normalized():
     assert first["confidence"] == 100
     assert first["source"] == "unit-test"
     assert first["tlp"] == "TLP:CLEAR"
+
 
 def test_feed_status_does_not_disclose_key(monkeypatch):
     from cti_mcp.feeds.sources import feed_status

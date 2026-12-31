@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 from datetime import UTC, datetime
 from hashlib import sha256
+
 
 def indicator(value: str, kind: str, source: str, *, first_seen=None, confidence=50, tags=None, reference=None):
     value = value.strip()

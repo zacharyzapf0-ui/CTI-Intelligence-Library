@@ -1,6 +1,9 @@
 from __future__ import annotations
+
 import os
+
 import httpx
+
 
 async def send_alert(message: str) -> dict:
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()

@@ -1,10 +1,13 @@
 from __future__ import annotations
+
 import asyncio
 import copy
 import hashlib
 import json
 import time
+
 import httpx
+
 from cti_mcp.config import get_settings
 
 _CACHE: dict[str, tuple[float, object]] = {}

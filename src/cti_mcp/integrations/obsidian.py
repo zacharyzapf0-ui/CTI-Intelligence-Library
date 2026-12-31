@@ -1,8 +1,10 @@
 from __future__ import annotations
+
 import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+
 
 def export_markdown(records: list[dict]) -> dict:
     configured = os.getenv("OBSIDIAN_VAULT_PATH", "").strip()
