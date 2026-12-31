@@ -18,6 +18,8 @@ Indicators are normalized with source, type, value, first-seen time, confidence,
 | MalwareBazaar | Community API; key required | MALWAREBAZAAR_AUTH_KEY |
 | AlienVault OTX | Community API; key required | OTX_API_KEY |
 | PhishTank | Application key required | PHISHTANK_APP_KEY |
+| CIRCL Vulnerability-Lookup | Public API | No key |
+| MISP | User-managed instance/API key | MISP_URL, MISP_API_KEY |
 
 PhishTank is opt-in. Shadowserver is not automatically ingested because access is eligibility-based. MISP is provider-specific and requires separate endpoint, source and redistribution review. Paid Ransomware.live API-PRO is excluded from the zero-cost profile.
 

@@ -150,3 +150,46 @@ async def collect_enabled():
             outcomes.append({"feed": key, "status": "error", "error": type(exc).__name__})
     unique = {row["id"]: row for row in records}
     return {"retrieved_at": datetime.now(UTC).isoformat(), "feed_results": outcomes, "count": len(unique), "data": list(unique.values())}
+
+async def circl_vulnerability():
+    url = "https://vulnerability.circl.lu/api/vulnerability/recent"
+    payload = await _get(url, params={"per_page": 100})
+    rows = payload if isinstance(payload, list) else payload.get("data", [])
+    return [indicator(str(row.get("id", "")), "cve", "CIRCL Vulnerability-Lookup",
+        confidence=80, tags=[str(row.get("source", "vulnerability"))], reference=url)
+        for row in rows if row.get("id")]
+
+async def misp():
+    base = os.getenv("MISP_URL", "").strip().rstrip("/")
+    key = os.getenv("MISP_API_KEY", "").strip()
+    if not base or not key:
+        return []
+    if not base.startswith("https://"):
+        raise ValueError("MISP_URL must use HTTPS so the API key is not sent in clear text")
+    endpoint = f"{base}/attributes/restSearch"
+    try:
+        async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
+            response = await client.post(endpoint,
+                headers={"Authorization": key, "Accept": "application/json"},
+                json={"returnFormat": "json", "to_ids": True, "last": "7d", "limit": 500, "page": 1})
+            response.raise_for_status()
+            payload = response.json()
+    except httpx.TimeoutException as exc:
+        raise UpstreamSourceError("MISP", "timeout", "request timed out") from exc
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        raise UpstreamSourceError("MISP", "access_denied" if status in (401, 403) else "http_error",
+            "MISP request failed", status) from exc
+    except (httpx.RequestError, ValueError) as exc:
+        raise UpstreamSourceError("MISP", "connection_error", "MISP request failed") from exc
+    attributes = payload.get("response", {}).get("Attribute", [])
+    return [indicator(str(row.get("value", "")), str(row.get("type", "unknown")), "MISP",
+        first_seen=row.get("timestamp"), confidence=70,
+        tags=[str(tag.get("name", "")) for tag in row.get("Tag", [])],
+        reference=f"{base}/events/view/{row.get('event_id')}" if row.get("event_id") else base)
+        for row in attributes if row.get("value")]
+
+FEEDS.update({
+    "circl_vulnerability": ("CIRCL Vulnerability-Lookup", circl_vulnerability, None),
+    "misp": ("MISP instance", misp, "MISP_API_KEY"),
+})
