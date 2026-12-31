@@ -87,11 +87,49 @@ async def spamhaus_drop():
             rows.append(indicator(value, "ipv4-addr-cidr", "Spamhaus DROP", confidence=90, tags=["drop", "network-blocklist"], reference=SPAMHAUS_URL))
     return rows
 
+async def cisa_kev():
+    from cti_mcp.sources.http import get_json
+    url = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    payload = await get_json(url, cache_ttl_seconds=900)
+    return [indicator(str(row.get("cveID", "")), "cve", "CISA KEV", first_seen=row.get("dateAdded"),
+        confidence=100, tags=[str(row.get("vendorProject", "")), str(row.get("product", ""))],
+        reference=url) for row in payload.get("vulnerabilities", []) if row.get("cveID")]
+
+async def mitre_attack():
+    from cti_mcp.sources.http import get_json
+    url = ("https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/"
+           "enterprise-attack/enterprise-attack.json")
+    payload = await get_json(url, cache_ttl_seconds=3600)
+    records = []
+    for obj in payload.get("objects", []):
+        obj_type = obj.get("type")
+        if obj_type not in ("attack-pattern", "intrusion-set") or obj.get("revoked"):
+            continue
+        external_id = next((ref.get("external_id") for ref in obj.get("external_references", [])
+                            if ref.get("source_name") == "mitre-attack"), None)
+        if external_id:
+            kind = "attack-technique" if obj_type == "attack-pattern" else "threat-actor"
+            records.append(indicator(external_id, kind, "MITRE ATT&CK", confidence=95,
+                tags=[str(obj.get("name", ""))], reference=url))
+    return records
+
+async def phishtank():
+    key = os.getenv("PHISHTANK_APP_KEY", "").strip()
+    if not key: return []
+    url = f"https://data.phishtank.com/data/{key}/online-valid.json"
+    payload = await _get(url)
+    rows = payload if isinstance(payload, list) else payload.get("data", [])
+    return [indicator(str(row.get("url", "")), "url", "PhishTank", confidence=75,
+        reference=row.get("phish_detail_url"), tags=["phishing"]) for row in rows if row.get("url")]
+
 FEEDS = {
+    "cisa_kev": ("CISA KEV", cisa_kev, None),
+    "mitre_attack": ("MITRE ATT&CK", mitre_attack, None),
     "threatfox": ("ThreatFox", threatfox, "THREATFOX_AUTH_KEY"),
     "urlhaus": ("URLhaus", urlhaus, "URLHAUS_AUTH_KEY"),
     "malwarebazaar": ("MalwareBazaar", malwarebazaar, "MALWAREBAZAAR_AUTH_KEY"),
     "otx": ("AlienVault OTX", otx, "OTX_API_KEY"),
+    "phishtank": ("PhishTank", phishtank, "PHISHTANK_APP_KEY"),
     "spamhaus_drop": ("Spamhaus DROP", spamhaus_drop, None),
 }
 

@@ -10,15 +10,16 @@ Indicators are normalized with source, type, value, first-seen time, confidence,
 
 | Feed | Access | Configuration |
 |---|---|---|
-| CISA KEV | Public JSON | Existing search_kev tool |
-| MITRE ATT&CK | Public STIX 2.1 | Existing ATT&CK tools |
+| CISA KEV | Public JSON | No key |
+| MITRE ATT&CK | Public STIX 2.1 | No key |
 | Spamhaus DROP | Public list; check terms | No key |
 | ThreatFox | Community API; key required | THREATFOX_AUTH_KEY |
 | URLhaus | Community API; key required | URLHAUS_AUTH_KEY |
 | MalwareBazaar | Community API; key required | MALWAREBAZAAR_AUTH_KEY |
 | AlienVault OTX | Community API; key required | OTX_API_KEY |
+| PhishTank | Application key required | PHISHTANK_APP_KEY |
 
-PhishTank and Shadowserver are not in the executable collector because access and feed terms require separate registration or eligibility checks. MISP feeds are provider-specific and require a source/redistribution review. Paid Ransomware.live API-PRO is excluded from the zero-cost profile.
+PhishTank is opt-in. Shadowserver is not automatically ingested because access is eligibility-based. MISP is provider-specific and requires separate endpoint, source and redistribution review. Paid Ransomware.live API-PRO is excluded from the zero-cost profile.
 
 ## New MCP tools and HTTP endpoints
 
@@ -28,7 +29,7 @@ Bearer-authenticated HTTP endpoints: GET /api/feeds/status; POST /api/feeds/coll
 
 ## n8n and Obsidian
 
-Import the inactive templates in n8n/. They contain no credentials and do not activate automatically. The collector template polls every 30 minutes when activated. The alert router filters high-priority payloads and calls the authenticated Telegram endpoint. Existing n8n workflows are not modified. Obsidian export writes to OBSIDIAN_VAULT_PATH on the machine running the MCP service; a cloud service cannot write to a phone vault unless a filesystem mount or sync bridge exists.
+Import the inactive templates in n8n/. They contain no credentials and do not activate automatically. The collector template polls every 30 minutes when activated and exports the result to the configured Obsidian vault path. The alert router filters high-priority payloads and calls the authenticated Telegram endpoint. Existing n8n workflows are not modified. Obsidian export writes to OBSIDIAN_VAULT_PATH on the machine running the MCP service; a cloud service cannot write to a phone vault unless a filesystem mount or sync bridge exists.
 
 ## Local run
 
